@@ -1,0 +1,17 @@
+# Deny by default. Add only explicitly reviewed sources.
+*
+!/.gitignore
+!/README.md
+!/select_refusal_sample.py
+!/prepare_dialogue_text.py
+!/run_refusal_api_main.py
+!/run_refusal_pilot.py
+!/run_refusal_api_turns.py
+!/test_refusal_api_turns.py
+!/build_api_review_400.py
+!/본실험_수정프롬프트_v3_발화묶음.txt
+!/recalculate_review.py
+!/analyze_corpus.py
+!/configs/
+/configs/*
+!/configs/experiment.v3.json

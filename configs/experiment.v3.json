@@ -1,0 +1,38 @@
+{
+  "study": "refusal-api-v3-turns",
+  "years": [
+    2024,
+    2025
+  ],
+  "initial_sample": {
+    "per_year": 2000,
+    "seed": 20261119
+  },
+  "review_sample": {
+    "total": 400,
+    "seed": 20261120,
+    "groups": [
+      2,
+      12,
+      386
+    ]
+  },
+  "preprocessing": {
+    "unit": "maximal_consecutive_same_speaker_span_v1",
+    "max_preceding_original_utterances": 20,
+    "expected_total": 1078,
+    "expected_by_year": {
+      "2024": 502,
+      "2025": 576
+    }
+  },
+  "models": {
+    "gpt": "gpt-6.1-sol",
+    "claude": "claude-sonnet-5-5"
+  },
+  "reasoning_effort": "low",
+  "max_output_tokens": 4096,
+  "phases": [
+    1
+  ]
+}

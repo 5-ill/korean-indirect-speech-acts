@@ -15,6 +15,8 @@ from pathlib import Path
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01_corpus"))
+
 from run_refusal_api_main import MODELS, build_request, call_api, decode, digest, parse_prediction, save, write_summary
 from run_refusal_pilot import prepare
 
@@ -263,8 +265,8 @@ def main():
     parser.add_argument('--source-sample',type=Path,required=True)
     parser.add_argument('--pilot-exclusions',type=Path,required=True)
     parser.add_argument('--seed',type=int,default=20261119)
-    parser.add_argument('--prompt',type=Path,default=ROOT/'본실험_수정프롬프트_v3_발화묶음.txt')
-    parser.add_argument('--output',type=Path,default=ROOT/'output/refusal-api-v3-turns')
+    parser.add_argument('--prompt',type=Path,default=ROOT/'system_prompt.txt')
+    parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--gpt-cap',type=float,default=16)
     parser.add_argument('--claude-cap',type=float,default=12)
     parser.add_argument('--execute',action='store_true',help='Actually call paid APIs; otherwise local preparation only')

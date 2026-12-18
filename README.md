@@ -1,83 +1,54 @@
-# 한국어 일상 대화의 간접 거절
+# 한국어 일상 대화에서 LLM의 간접 거절 이해 능력 분석
 
-이 연구는 한국어 일상 대화에서 이유 설명, 대안 제시, 응답 연기가 어떤 문맥에서 간접 거절로 해석되는지 살펴본다. 모델 판정은 연구자의 담화 분석을 보조하는 자료로 사용했다.
+한국어 화자는 상대의 제안을 일부 받아들이면서도 제안한 시간이나 방법을 바꾸기도 한다. 이때 LLM은 무엇을 거절했다고 판단할까? 국립국어원의 일상 대화 말뭉치를 이용해 두 모델이 간접 거절을 얼마나 잘 찾아내는지, 어떤 발화를 판단 근거로 삼는지 살펴보았다. 이어 별도로 검색한 용례를 바탕으로 간접 거절의 표현적·맥락적 특징을 분석했다.
 
-**자료 출처:** 국립국어원 모두의 말뭉치 일상대화 말뭉치 2024, 2025
+**연구 자료**　국립국어원 [모두의 말뭉치](https://kli.korean.go.kr/corpus/main/requestMain.do)에서 제공하는 『국립국어원 일상 대화 말뭉치 2024』 및 『국립국어원 일상 대화 말뭉치 2025』, 각 버전 1.0.
 
-## 연구 흐름
+## 보고서와 함께 보기
 
-1. 연도별 2,000개씩 총 4,000개 전사 발화를 선정했다. 각 발화를 같은 화자의 연속 발화 구간으로 확장하고 중복을 제거해 1,078개 대상 묶음(2024년 502개, 2025년 576개)을 구성했다.
-2. GPT-6.1 Sol과 Claude Sonnet 5.5에 같은 대상 묶음과 직전 발화 최대 20개를 제공했다. 네 가지 레이블(직접 거절, 간접 거절, 거절 아님, 판정 보류) 가운데 하나를 판정하도록 했다.
-3. 한 모델이라도 간접 거절이라고 판정한 14건 전부와 두 모델이 모두 거절 아님이라고 판정한 대상에서 무작위로 뽑은 386건을 연구자가 검토했다. 최종 레이블은 간접 거절 8건, 거절 아님 392건이다. 이 표본의 수치를 전체 말뭉치로 일반화할 수는 없다.
-4. 어절 2·3그램과 용례 색인(KWIC)으로 유사한 표현의 거절·비거절 맥락을 대조했다.
+| 보고서 | 확인할 자료 | 확인할 내용 |
+|---|---|---|
+| 마. 말뭉치 정제 | [자료 선정과 실험 설계](docs/실험설계.md) | 최초 4,000개 발화를 1,078개 묶음으로 구성한 과정 |
+| 바. 실험 수행 | [실제 프롬프트](02_experiment/system_prompt.txt) · [실험 설정](02_experiment/settings.json) | 동일 화자의 연속 발화, 선행 맥락 최대 20개, 판정 기준 |
+| 바·자. 모델과 연구자의 판정 | [400건의 판정](03_evaluation/모델별_판정결과_400건.csv) · [성능 평가](03_evaluation/모델별_성능평가.csv) · [근거 평가와 재판정](03_evaluation/연구자_판정기준.md) | 두 모델의 판정과 연구자의 해석을 대조한 결과 |
+| 사. KWIC 용례 검색 | [검색식](04_kwic/KWIC_검색식.md) · [용례 선정 기준](04_kwic/KWIC_용례선정기준.md) · [200건의 판정](04_kwic/KWIC_연구자판정_200건.csv) | 검색된 2,477개 응답에서 200개를 선정하고 다시 판정한 과정 |
+| 아. 표현적·맥락적 특징 | [응답 유형 7개](05_analysis/간접거절_유형별분류.csv) · [N-gram 87개](05_analysis/N-gram_분석결과.csv) · [표현 묶음 11개](05_analysis/표현별_출현비율.csv) | 선행 화행별 응답 전략과 표현별 출현 비율 |
+| 차. 결론 및 한계 | [분석 결과와 해석 범위](docs/분석결과.md) | 두 표본의 차이, 판정의 현재성, 결과를 해석할 때 유의할 점 |
 
-## 재현 방법
+## 1. 두 모델은 간접 거절을 얼마나 잘 찾아냈는가?
 
-Python 3.10 이상. 표준 라이브러리만 사용한다. 원시·정제 말뭉치, 표본 명세, 주석, 모델 응답, KWIC 결과는 배포하지 않는다. 아래 `../private/`는 저장소 밖의 로컬 작업 폴더를 뜻한다. 자료 및 모델 API를 사용할 권한을 먼저 확인한다.
+1,078개 묶음 중 한 모델이라도 간접 거절로 판정한 14개 전부와 두 모델이 모두 거절 아님으로 판정한 묶음에서 무작위로 추출한 386개를 검토했다. 연구자는 총 400개 중 8개를 간접 거절로 판정했다.
 
-- **본실험 표집 시드 `20261119`**: 동결된 상위 표본에서 연도당 2,000개를 뽑을 때 사용했다. 같은 상위 표본, 그 순서, 예비실험 제외 목록과 말뭉치 버전이 필요하다. 시드만으로 원래 표본을 복원할 수 없다. `select_refusal_sample.py`는 상위 후보 표본을 만드는 도구로, 기본값은 연도별 4,000개와 시드 `20261116`이다. 이미 보관한 상위 표본 또는 본실험 표본이 있다면 그것을 우선 사용한다.
-- **검토 표집 시드 `20261120`**: 두 모델이 모두 거절 아님으로 분류한 대상을 연도·대화 ID·시작 발화 번호 순으로 정렬하고 비복원 추출하는 데 사용했다. 두 모델 로그와 같은 레이블이 있어야 같은 검토 표본을 얻는다.
-- 세부 설정은 [재현 설정](configs/experiment.v3.json)을 참고한다. 시드는 표집용이며 API 응답이나 인간 주석의 동일성을 보장하지 않는다.
+| 모델 | 탐지 | 오탐 | 정밀도 | 재현율 | F1 | 전체 정확도 |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT 6.1 SOL | 7/8 | 7 | 50.00% | 87.50% | 63.64% | 98.00% |
+| Claude Sonnet 5.5 | 2/8 | 0 | 100.00% | 25.00% | 40.00% | 98.50% |
 
-```sh
-# 합성 데이터와 모의 API만 사용하는 테스트
-python -m unittest -v test_refusal_api_turns
+GPT가 정확히 찾아낸 7개 중 6개, Claude가 찾아낸 2개 중 2개는 판단 근거도 적절했다. Claude는 간접 거절 8개 중 2개의 판정을 보류했다. 두 모델의 분류 결과에 따라 검토 표본을 뽑았으므로 위 수치는 이 400개에 한정해 해석했다.
 
-# 동결된 상위 표본에서 본실험 표본을 다시 만들 때만 실행
-python run_refusal_api_main.py ../private/source_sample.json ../private/sample.json --total 4000 --seed 20261119
+## 2. 같은 표현도 왜 다르게 해석되는가?
 
-# 발화 묶음 생성 및 입력 검증 (API 호출 없음)
-python run_refusal_api_turns.py ../private/corpus --source-sample ../private/sample.json --pilot-exclusions ../private/pilot_targets.jsonl --output ../private/v3
-```
+본실험과 별개의 대화에서 200개를 뽑아 간접 거절 70개, 거절 아님 118개, 직접 거절 11개, 판정 보류 1개로 분류했다. 간접 거절 70개에서는 지식·경험·기억의 한계를 밝히는 경우가 16개로 가장 많았다. 대안 제시와 실행 제약·부담은 각각 13개였다.
 
-모델 실행이 필요하면 `OPENAI_API_KEY`와 `ANTHROPIC_API_KEY`를 환경 변수로 설정하고 마지막 명령에 `--execute`를 추가한다. 이 옵션은 대상 발화와 맥락을 모델 제공자에게 전송하며 비용이 발생한다. 예비실험 제외 파일은 한 줄에 한 대상의 `year`, `dialogue_id`, `target` 필드를 가진 JSONL이다. 발화 ID를 포함한 모든 입력과 출력은 저장소 밖에 보관한다.
+보고서의 **N089와 N092**는 모두 공동 행동 제안에 조건을 붙여 응답한 용례이다. N089는 현재 실행하자는 제안을 뒤로 미루었고, N092는 처음부터 추후 실행을 염두에 둔 제안에 동의했다. 두 판정을 가르는 근거는 선행 발화에 나타난 요청의 현재성이었다.
 
-```sh
-python build_api_review_400.py --run ../private/v3 --review-total 400
-# 연구자가 검토 후 확정한 최종 주석을 사용 (판정 변경을 자동으로 적용하지 않음)
-python recalculate_review.py ../private/final-review.json ../private/v3 ../private/analysis
-python analyze_corpus.py ../private/corpus ../private/v3 ../private/analysis ../private/kwic
-```
+## 직접 확인하기
 
----
-
-# Indirect Refusals in Everyday Korean Conversation
-
-This study examines when explanations, alternatives, and postponements function as indirect refusals in Korean conversation. Model decisions complement, rather than replace, the researcher's discourse analysis.
-
-**Data source:** 국립국어원 모두의 말뭉치 일상대화 말뭉치 2024, 2025
-
-## Study workflow
-
-1. The initial sample comprised 4,000 transcription rows, 2,000 per year. Expanding each row to its maximal consecutive same-speaker span and deduplicating the spans yielded 1,078 targets (502 from 2024 and 576 from 2025).
-2. GPT-6.1 Sol and Claude Sonnet 5.5 received the same target span and up to 20 preceding transcription rows. The four possible labels were direct refusal, indirect refusal, non-refusal, and abstention.
-3. The researcher reviewed all 14 spans labeled indirect refusal by at least one model and a random sample of 386 spans labeled non-refusal by both. The final human labels were 8 indirect refusals and 392 non-refusals. This sample does not support corpus-wide estimates.
-4. Eojeol-based bigrams and trigrams and keyword-in-context (KWIC) analysis were used to compare similar forms in refusal and non-refusal contexts.
-
-## Reproduction
-
-Use Python 3.10 or later; only the standard library is required. Corpus files, prepared data, manifests, annotations, model outputs, and KWIC results are not distributed. The commands below assume inputs and outputs are kept in a local `../private/` directory outside the checkout. Confirm authorization to use the data and APIs before running the experiment.
-
-- **Main sampling seed `20261119`:** Used to draw 2,000 rows per year from the frozen upstream sample. Exact reproduction requires the upstream sample and its ordering, the pilot exclusion list, and the same corpus version. The seed alone cannot recover the original sample. The upstream helper `select_refusal_sample.py` defaults to 4,000 rows per year and seed `20261116`; prefer an already frozen upstream or main sample when available.
-- **Review sampling seed `20261120`:** Used to sample without replacement from model-agreed non-refusals, sorted by year, dialogue ID, and target start number. Reproducing the exact review selection also requires the same model labels.
-- See the [experiment configuration](configs/experiment.v3.json). The seeds control sampling, not model output or human annotations.
+Python 3.10 이상에서 별도 패키지 설치 없이 저장소 최상위 폴더에서 실행한다. 아래 두 명령은 말뭉치와 API 키가 필요 없으며 유료 호출도 하지 않는다.
 
 ```sh
-# Tests use synthetic inputs and mocked API calls
-python -m unittest -v test_refusal_api_turns
-
-# Only if rebuilding the main sample from the frozen upstream sample
-python run_refusal_api_main.py ../private/source_sample.json ../private/sample.json --total 4000 --seed 20261119
-
-# Build and validate target spans locally; no API calls
-python run_refusal_api_turns.py ../private/corpus --source-sample ../private/sample.json --pilot-exclusions ../private/pilot_targets.jsonl --output ../private/v3
+python -B verify_results.py
+python -B -m unittest discover -s 02_experiment -v
 ```
 
-To run the models, set `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` as environment variables and add `--execute` to the last command. This sends the target utterances and preceding context to the model providers and incurs charges. The pilot exclusion JSONL contains one record per target with `year`, `dialogue_id`, and `target`. Keep all inputs and outputs, including dialogue identifiers, outside the repository.
+첫 명령은 CSV에서 모델 성능과 응답 유형을 다시 계산하고 표현 집계표를 점검한다. 둘째 명령은 합성 자료로 묶음 구성, 선행 맥락, 중복 실행 방지 등을 검사한다. 별도로 말뭉치를 이용할 권한이 있으면 [실험 설계와 재현 절차](docs/실험설계.md)에 따라 원자료를 이용한 검증을 진행할 수 있다.
 
-```sh
-python build_api_review_400.py --run ../private/v3 --review-total 400
-# Use final human-reviewed labels; the script does not apply case-specific decisions
-python recalculate_review.py ../private/final-review.json ../private/v3 ../private/analysis
-python analyze_corpus.py ../private/corpus ../private/v3 ../private/analysis ../private/kwic
-```
+## 자료 범위
+
+- R001~R400은 모델 검토 번호, N001~N200은 별도 KWIC 용례 번호이다. 두 번호를 서로 연결하거나 두 표본을 합산하지 않는다.
+- 대화 원문, 실제 발화 번호, 화자·대화 식별자, 근거 인용문, 자유 서술 메모, 모델 출력 전문은 수록하지 않았다. 추출한 N-gram은 G번호로, 표현 묶음은 F번호와 기능명으로 제시했다. 코드의 정규식은 검색 규칙이다.
+- 원자료와 검색 과정에서 생성되는 파일은 저장소 밖에서 관리한다. 외부 공개 시 [국립국어원의 이용 약정과 결과물 공개 절차](https://kli.korean.go.kr/boards/faqList.do?lang=ko)를 따른다.
+
+## English summary
+
+This companion to the study of indirect refusals in everyday Korean separates the 400 model-evaluation cases from 200 additional KWIC cases. The tables contain decisions and counts without dialogue text. Run `python -B verify_results.py` to check the reported results offline. Repeating the corpus search requires independently authorized access to the 2024 and 2025 NIKL everyday conversation corpora and the private sampling inputs.

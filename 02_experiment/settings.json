@@ -34,5 +34,15 @@
   "max_output_tokens": 4096,
   "phases": [
     1
-  ]
+  ],
+  "candidate_sample": {
+    "seed": 20261116,
+    "per_year": 4000
+  },
+  "kwic": {
+    "selected": 200,
+    "positive": 70,
+    "comparison": 118,
+    "min_positive_dialogues": 2
+  }
 }

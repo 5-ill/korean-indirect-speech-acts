@@ -9,6 +9,9 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01_corpus"))
+
 from run_refusal_pilot import validate
 
 MODELS = {"gpt": "gpt-6.1-sol", "claude": "claude-sonnet-5-5"}

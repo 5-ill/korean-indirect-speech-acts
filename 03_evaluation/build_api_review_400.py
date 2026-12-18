@@ -7,14 +7,12 @@ import random
 import re
 import argparse
 
-ROOT = Path(__file__).resolve().parent
-RUN = ROOT / 'output/refusal-api-v3-turns'
 SEED = 20261120
 
 def key(r):
     return r['year'], r['dialogue_id'], r['target']
 
-def build(run=RUN, review_total=400):
+def build(run, review_total=400):
     RUN = Path(run).resolve()
     sample = json.loads((RUN / 'sample.json').read_text(encoding='utf-8'))
     expected = {(r['year'], r['dialogue_id'], n) for r in sample['selections'] for n in r['targets']}

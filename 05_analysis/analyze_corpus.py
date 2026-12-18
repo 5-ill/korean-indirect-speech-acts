@@ -11,6 +11,10 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01_corpus"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02_experiment"))
+
 from run_refusal_pilot import prepare
 from run_refusal_api_turns import make_input
 
@@ -62,6 +66,8 @@ def percent(a, b):
     return f'{a / b:.2%}' if b else '—'
 
 def main(corpus, run, analysis, output):
+    if output.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError("Save private text outside this package")
     corpus = corpus.resolve()
     reference_path = analysis / '400건_개별판정.json'
     reviewed = json.loads(reference_path.read_text(encoding='utf-8'))
@@ -197,9 +203,7 @@ def main(corpus, run, analysis, output):
     write('Ngram_전체결과.json',{str(n):gs for n,gs in grams_by_n.items()})
     write('KWIC_전체결과.json',queries)
     write('검증된_400개_대상본문.json',[{k:v for k,v in r.items() if k!='segments'} for r in records])
-    print(json.dumps(dict(verified_input_hashes=400,lexical_eojeol_counts=lexical_counts,
-                          positive_repeated_ngrams=summary['positive_repeated_ngrams'][:30],
-                          query_summaries=summary['query_summaries']),ensure_ascii=False,indent=2))
+    print("Verified 400 inputs. Private results saved.")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Research-version 2/3-gram and KWIC analysis. Outputs contain transcripts; run locally.')

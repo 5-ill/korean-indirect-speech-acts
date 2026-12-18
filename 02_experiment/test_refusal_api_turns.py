@@ -8,6 +8,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "03_evaluation"))
+
 import run_refusal_api_turns as run
 import build_api_review_400 as review
 
@@ -29,7 +32,7 @@ class TurnRunTests(unittest.TestCase):
         exclusions=self.root/'pilot_targets.jsonl'
         exclusions.write_text('',encoding='utf-8')
         self.args=argparse.Namespace(corpus=self.corpus,source_sample=source,seed=20261119,pilot_exclusions=exclusions,
-            prompt=run.ROOT/'본실험_수정프롬프트_v3_발화묶음.txt',output=self.root/'run')
+            prompt=run.ROOT/'system_prompt.txt',output=self.root/'run')
 
     def tearDown(self): self.temp.cleanup()
 
